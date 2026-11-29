@@ -4,6 +4,10 @@
 「採点 → 人のラベルとの比較 → 要確認・不一致の集計」が通ることを確かめる。
 """
 
+import json
+
+import pytest
+
 from app import judge
 from app.judge import (
     ALL_CRITERIA,
@@ -20,6 +24,16 @@ from app.judge import (
 )
 
 INSTRUCTOR_LABELS = judge.ROOT / "lectures" / "04" / "reference" / "labels_instructor.jsonl"
+
+
+def test_read_jsonl_reports_filename_and_line(tmp_path):
+    path = tmp_path / "bad.jsonl"
+    path.write_text('{"id": "1"}\nnot json\n', encoding="utf-8")
+
+    with pytest.raises(json.JSONDecodeError) as exc_info:
+        read_jsonl(path)
+
+    assert f"{path}:2" in str(exc_info.value)
 
 
 def test_lecture_mark_is_checked_by_code():

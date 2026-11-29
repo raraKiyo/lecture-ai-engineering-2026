@@ -67,8 +67,20 @@ class JudgeResult(BaseModel):
 
 # ---------------------------------------------------------------- 読み書き
 def read_jsonl(path: Path) -> list[dict]:
+    rows = []
     with open(path, encoding="utf-8") as f:
-        return [json.loads(line) for line in f if line.strip()]
+        for line_number, line in enumerate(f, start=1):
+            if not line.strip():
+                continue
+            try:
+                rows.append(json.loads(line))
+            except json.JSONDecodeError as e:
+                raise json.JSONDecodeError(
+                    f"{path}:{line_number}: 不正なJSONL行です: {e.msg}",
+                    e.doc,
+                    e.pos,
+                ) from e
+    return rows
 
 
 def write_jsonl(path: Path, rows: list[dict]) -> None:
